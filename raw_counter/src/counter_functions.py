@@ -245,12 +245,16 @@ def xtract_frames(movie_loc):
     print(len(frames), "frames")
     return frames
 
-BG_INDICES = [24, 32, 42] + list(range(25, 125, 10))   # frames used by background()
 
-def xtract_needed_frames(movie_loc, wanted=BG_INDICES, n_last=10):
+def xtract_needed_frames(movie_loc, wanted=None, n_last=10):
+    if wanted is None:
+        wanted = [24, 32, 42] + list(range(25, 125, 10))   # frames used by background()
+# BG_INDICES
+    
     """Low-memory version of xtract_frames: read the movie once, keeping only the frames
-    in `wanted` (dict index -> frame) and the last n_last frames (list)"""
-    wanted = set(wanted)
+    in `wanted` order (list) and the last n_last frames (list)"""
+    wanted = list(dict.fromkeys(wanted))
+    wanted_set = set(wanted)
     cap = cv2.VideoCapture(movie_loc)
     kept, last = {}, deque(maxlen=n_last)   # deque drops the oldest frame automatically
     i = 0
@@ -259,20 +263,35 @@ def xtract_needed_frames(movie_loc, wanted=BG_INDICES, n_last=10):
         if not ok:
             break
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        if i in wanted:
+        if i in wanted_set:
             kept[i] = gray
         last.append(gray)
         i += 1
     cap.release()
 
     print(i, "frames")
-    return kept, list(last)
+    return [kept[index] for index in wanted if index in kept], list(last)
+
+
 
 def background(frames):
     #adjust:
     start_index = 25
     chosen = [frames[i] for i in [24, 32, 42]]
     chosen2 = [frames[i] for i in range(start_index, start_index + 100, 10)]   # works for list or dict
+    ####
+    background1 = np.median(np.stack(chosen), axis=0).astype(np.uint8)
+    background2 = np.median(np.stack(chosen2), axis=0).astype(np.uint8)
+    background3 = np.max(np.stack(chosen), axis=0)
+    background = np.median(np.stack([background1,background2, background3]), axis=0).astype(np.uint8)
+    return background
+
+def background2(frames):
+    print(len(frames))
+    #adjust:
+    start_index = 25
+    chosen = frames[0:3]
+    chosen2 = frames[3:]
     ####
     background1 = np.median(np.stack(chosen), axis=0).astype(np.uint8)
     background2 = np.median(np.stack(chosen2), axis=0).astype(np.uint8)
