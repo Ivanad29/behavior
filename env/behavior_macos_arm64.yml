@@ -1,0 +1,22 @@
+# Conda environment "behavior" — portable version for macOS on Apple Silicon (M1–M4).
+# Built from the top-level packages of the Linux env (versions pinned to major.minor),
+# so conda resolves the right native arm64 builds instead of Linux-only libs (mkl, xcb, ...).
+#
+# Install:   conda env create -f env/behavior_macos_arm64.yml
+# Activate:  conda activate behavior
+name: behavior
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - numpy=2.3
+  - pandas=2.3
+  - scipy=1.16
+  - statsmodels=0.14
+  - matplotlib=3.10
+  - opencv=4.12
+  - ffmpeg            # counter_functions.py calls the ffmpeg / ffprobe command-line tools
+  - ipykernel=6.30
+  - ipywidgets=8.1
+  - ipympl=0.10       # for %matplotlib widget
+  - jupyter-ui-poll=1.1
